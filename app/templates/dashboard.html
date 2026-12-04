@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-6">Dashboard</h1>
+{% if not page_connected %}
+<div class="card p-5 mb-6 border-amber-200 bg-amber-50">
+  <div class="font-medium text-amber-800">Connect your Facebook Page to start auto-replying</div>
+  <p class="text-sm text-amber-700 mt-1">Add your products, write your business info, then connect your Page in Settings.</p>
+  <a href="/settings" class="btn-primary mt-3">Go to Settings</a>
+</div>
+{% endif %}
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+  {% set cards = [
+    ("Orders today", stats.orders_today[0], shop.currency ~ " " ~ (stats.orders_today[1]|money)),
+    ("Orders · last 7 days", stats.orders_week[0], shop.currency ~ " " ~ (stats.orders_week[1]|money)),
+    ("New orders to handle", stats.new_orders, "status New"),
+    ("Chats active today", stats.chats_today, (stats.products ~ " products listed")),
+  ] %}
+  {% for label, value, sub in cards %}
+  <div class="card p-5">
+    <div class="text-sm text-slate-500">{{ label }}</div>
+    <div class="text-3xl font-semibold mt-1">{{ value }}</div>
+    <div class="text-sm text-slate-400 mt-1">{{ sub }}</div>
+  </div>
+  {% endfor %}
+</div>
+<div class="card">
+  <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+    <h2 class="font-semibold">Latest orders</h2>
+    <a href="/orders" class="text-sm text-indigo-600 hover:underline">View all</a>
+  </div>
+  {% include "orders/_table.html" with context %}
+</div>
+{% endblock %}

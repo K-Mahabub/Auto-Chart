@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+{% block content %}
+<a href="/orders" class="text-sm text-slate-500 hover:underline">← Orders</a>
+<div class="flex items-center gap-3 mt-2 mb-6">
+  <h1 class="text-2xl font-semibold">Order #{{ order.id }}</h1>
+  <span class="badge st-{{ order.status }}">{{ order.status }}</span>
+  <span class="badge st-{{ order.payment_status }}">{{ order.payment_status }}</span>
+</div>
+<div class="grid lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 space-y-6">
+    <div class="card">
+      <table class="data">
+        <thead><tr><th>Product</th><th>Variation</th><th class="text-right">Qty</th><th class="text-right">Unit price</th><th class="text-right">Line total</th></tr></thead>
+        <tbody>
+        {% for i in order.items %}
+          <tr><td><div class="font-medium">{{ i.product_name }}</div><div class="text-slate-500">{{ i.sku }}</div></td>
+          <td>{{ i.variation or '—' }}</td><td class="text-right">{{ i.quantity }}</td>
+          <td class="text-right">{{ shop.currency }} {{ i.unit_price|money }}</td>
+          <td class="text-right">{{ shop.currency }} {{ (i.unit_price * i.quantity)|money }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <div class="p-5 text-sm space-y-1 text-right">
+        <div>Subtotal: {{ shop.currency }} {{ order.subtotal|money }}</div>
+        <div>Delivery ({{ 'inside' if order.is_inside_dhaka else 'outside' }} Dhaka): {{ shop.currency }} {{ order.delivery_charge|money }}</div>
+        <div class="text-lg font-semibold">Total: {{ shop.currency }} {{ order.total|money }}</div>
+      </div>
+    </div>
+    <form method="post" action="/orders/{{ order.id }}/status" class="card p-5 space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <h2 class="font-semibold">Update order</h2>
+      <div class="flex flex-wrap gap-4">
+        <label class="text-sm">Order status
+          <select name="status" class="input mt-1 w-44">{% for s in statuses %}<option {{ 'selected' if s == order.status }}>{{ s }}</option>{% endfor %}</select></label>
+        <label class="text-sm">Payment status
+          <select name="payment_status" class="input mt-1 w-44">{% for s in payment_statuses %}<option {{ 'selected' if s == order.payment_status }}>{{ s }}</option>{% endfor %}</select></label>
+      </div>
+      <label class="block text-sm">Notes<textarea name="notes" rows="3" class="input mt-1">{{ order.notes }}</textarea></label>
+      <p class="text-xs text-slate-400">Cancelling an order puts its items back into stock.</p>
+      <button class="btn-primary">Save</button>
+    </form>
+  </div>
+  <div class="card p-5 text-sm space-y-3 h-fit">
+    <h2 class="font-semibold text-base">Customer</h2>
+    <div><div class="text-slate-500">Name</div><div class="font-medium">{{ order.customer_name }}</div></div>
+    <div><div class="text-slate-500">Phone</div><div class="font-medium"><a href="tel:{{ order.phone }}" class="text-indigo-600">{{ order.phone }}</a></div></div>
+    <div><div class="text-slate-500">Address</div><div>{{ order.address }}</div></div>
+    {% if order.area %}<div><div class="text-slate-500">Area</div><div>{{ order.area }}</div></div>{% endif %}
+    <div><div class="text-slate-500">Payment method</div><div>{{ order.payment_method }}</div></div>
+    <div><div class="text-slate-500">Placed</div><div>{{ order.created_at.strftime('%d %b %Y, %H:%M') }}</div></div>
+    {% if order.conversation_id %}<a href="/inbox/{{ order.conversation_id }}" class="btn w-full">Open chat</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

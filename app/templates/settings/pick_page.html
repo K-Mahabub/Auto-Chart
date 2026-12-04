@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Choose your Page{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-2">Choose the Facebook Page for {{ shop.name }}</h1>
+<p class="text-slate-500 mb-6 text-sm">The bot will answer Messenger messages sent to this Page.</p>
+<form method="post" action="/facebook/select" class="card p-6 space-y-3 max-w-xl">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  {% for p in pages %}
+  <label class="flex items-center gap-3 rounded-md border border-slate-200 p-3 hover:bg-slate-50 cursor-pointer">
+    <input type="radio" name="page_id" value="{{ p.id }}" {{ 'checked' if loop.first }} required>
+    <div><div class="font-medium">{{ p.name }}</div><div class="text-xs text-slate-400">ID {{ p.id }}</div></div>
+  </label>
+  {% endfor %}
+  <button class="btn-primary">Connect this Page</button>
+  <a href="/settings" class="btn">Cancel</a>
+</form>
+{% endblock %}

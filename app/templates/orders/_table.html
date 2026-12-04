@@ -1,0 +1,21 @@
+{% set rows = orders if orders is defined else latest %}
+{% if rows %}
+<table class="data">
+  <thead><tr><th>#</th><th>Date</th><th>Customer</th><th>Items</th><th class="text-right">Total</th><th>Payment</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for o in rows %}
+  <tr class="cursor-pointer" onclick="location.href='/orders/{{ o.id }}'">
+    <td class="font-medium text-indigo-600">#{{ o.id }}</td>
+    <td class="whitespace-nowrap text-slate-500">{{ o.created_at.strftime('%d %b, %H:%M') }}</td>
+    <td><div class="font-medium">{{ o.customer_name }}</div><div class="text-slate-500">{{ o.phone }}</div></td>
+    <td>{% for i in o.items %}<div>{{ i.sku }} × {{ i.quantity }}{% if i.variation %} <span class="text-slate-400">({{ i.variation }})</span>{% endif %}</div>{% endfor %}</td>
+    <td class="text-right whitespace-nowrap font-medium">{{ shop.currency }} {{ o.total|money }}</td>
+    <td><span class="badge st-{{ o.payment_status }}">{{ o.payment_status }}</span></td>
+    <td><span class="badge st-{{ o.status }}">{{ o.status }}</span></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="p-10 text-center text-slate-400 text-sm">No orders yet.</div>
+{% endif %}

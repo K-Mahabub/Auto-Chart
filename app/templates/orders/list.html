@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-semibold">Orders</h1>
+  <a class="btn" href="/orders/export.csv?status={{ status|urlencode }}&q={{ q|urlencode }}&date_from={{ date_from }}&date_to={{ date_to }}">Export CSV</a>
+</div>
+<form class="card p-4 mb-4 flex flex-wrap gap-3 items-end" method="get">
+  <label class="text-sm">Search<input name="q" value="{{ q }}" placeholder="Name, phone, address" class="input mt-1 w-64"></label>
+  <label class="text-sm">Status
+    <select name="status" class="input mt-1 w-40">
+      <option value="">All</option>
+      {% for s in statuses %}<option {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}
+    </select></label>
+  <label class="text-sm">From<input type="date" name="date_from" value="{{ date_from }}" class="input mt-1"></label>
+  <label class="text-sm">To<input type="date" name="date_to" value="{{ date_to }}" class="input mt-1"></label>
+  <button class="btn-primary">Filter</button>
+  {% if q or status or date_from or date_to %}<a href="/orders" class="text-sm text-slate-500 hover:underline py-2">Clear</a>{% endif %}
+</form>
+<div class="card overflow-x-auto">{% include "orders/_table.html" with context %}</div>
+<div class="flex justify-between mt-4 text-sm">
+  {% set qs = "&status=" ~ (status|urlencode) ~ "&q=" ~ (q|urlencode) ~ "&date_from=" ~ date_from ~ "&date_to=" ~ date_to %}
+  <div>{% if page > 1 %}<a class="btn" href="?page={{ page - 1 }}{{ qs }}">← Newer</a>{% endif %}</div>
+  <div>{% if has_next %}<a class="btn" href="?page={{ page + 1 }}{{ qs }}">Older →</a>{% endif %}</div>
+</div>
+{% endblock %}

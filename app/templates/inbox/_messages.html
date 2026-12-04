@@ -1,0 +1,16 @@
+{% for m in messages %}
+<div class="flex {{ 'justify-end' if m.direction == 'out' }}">
+  <div class="max-w-[70%]">
+    <div class="rounded-2xl px-4 py-2 text-sm whitespace-pre-wrap {{ 'bg-indigo-600 text-white' if m.sent_by == 'ai' else ('bg-emerald-600 text-white' if m.sent_by == 'owner' else 'bg-white border border-slate-200') }}">
+      {%- if m.msg_type == 'image' and m.attachment_url %}<a href="{{ m.attachment_url }}" target="_blank" rel="noopener"><img src="{{ m.attachment_url }}" class="max-h-48 rounded-lg mb-1" alt="customer photo" referrerpolicy="no-referrer"></a>{% endif -%}
+      {%- if m.msg_type == 'audio' %}<div class="italic opacity-75">🎤 voice message</div>{% endif -%}
+      {%- if m.msg_type == 'sticker' %}<div class="italic opacity-75">[sticker]</div>{% endif -%}
+      {{ m.text }}
+      {%- if m.direction == 'in' and m.normalized_text and m.normalized_text != m.text %}<div class="text-xs text-slate-400 mt-1 border-t border-slate-100 pt-1">AI read: {{ m.normalized_text }}</div>{% endif -%}
+    </div>
+    <div class="text-[11px] text-slate-400 mt-1 {{ 'text-right' if m.direction == 'out' }}">{{ {'ai':'AI','owner':'You','customer':''}[m.sent_by] }} {{ m.created_at.strftime('%d %b %H:%M') }}</div>
+  </div>
+</div>
+{% else %}
+<div class="text-center text-sm text-slate-400">No messages.</div>
+{% endfor %}

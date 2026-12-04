@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set f = form if form is defined else None %}
+{% macro val(name, default='') -%}{{ f[name] if f else (product[name] if product else default) }}{%- endmacro %}
+{% macro listval(name) -%}{{ (f[name] if f else (product[name] if product else []))|join(', ') }}{%- endmacro %}
+{% block title %}{{ 'Edit ' ~ product.sku if product else 'New product' }}{% endblock %}
+{% block content %}
+<a href="/products" class="text-sm text-slate-500 hover:underline">← Products</a>
+<h1 class="text-2xl font-semibold mt-2 mb-6">{{ 'Edit ' ~ product.sku if product else 'New product' }}</h1>
+{% if errors %}<div class="mb-4 rounded-md bg-red-50 text-red-700 px-4 py-3 text-sm"><ul class="list-disc ml-4">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" enctype="multipart/form-data" action="{{ '/products/' ~ product.id if product else '/products/new' }}" class="grid lg:grid-cols-3 gap-6">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <div class="lg:col-span-2 card p-6 space-y-4">
+    <div class="grid sm:grid-cols-2 gap-4">
+      <label class="block text-sm font-medium">Product code (SKU)<input name="sku" required value="{{ val('sku') }}" placeholder="MV001" class="input mt-1 font-mono"></label>
+      <label class="block text-sm font-medium">Name<input name="name" required value="{{ val('name') }}" class="input mt-1"></label>
+      <label class="block text-sm font-medium">Price ({{ shop.currency }})<input name="price" required inputmode="decimal" value="{{ val('price') }}" class="input mt-1"></label>
+      <label class="block text-sm font-medium">Stock<input name="stock" type="number" min="0" value="{{ val('stock', 0) }}" class="input mt-1"></label>
+    </div>
+    <label class="block text-sm font-medium">Description<textarea name="description" rows="5" class="input mt-1" placeholder="Material, dimensions, features… the bot only says what is written here.">{{ val('description') }}</textarea></label>
+    <div class="grid sm:grid-cols-3 gap-4">
+      <label class="block text-sm font-medium">Sizes<input name="sizes" value="{{ listval('sizes') }}" placeholder="S, M, L" class="input mt-1"></label>
+      <label class="block text-sm font-medium">Colors<input name="colors" value="{{ listval('colors') }}" placeholder="Black, Brown" class="input mt-1"></label>
+      <label class="block text-sm font-medium">Other variations<input name="variations" value="{{ listval('variations') }}" class="input mt-1"></label>
+    </div>
+    <label class="block text-sm font-medium">Discount / offer <span class="font-normal text-slate-400">(leave empty = bot never gives discounts)</span>
+      <input name="discount_note" value="{{ val('discount_note') }}" class="input mt-1"></label>
+    <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" {{ 'checked' if (f.is_active if f else (product.is_active if product else True)) }}> Active (visible to the bot)</label>
+  </div>
+  <div class="space-y-6">
+    <div class="card p-6 space-y-3">
+      <h2 class="font-semibold">Images</h2>
+      <p class="text-xs text-slate-500">Customers often send screenshots of your posts. Upload the same photos you post so the bot can recognise them.</p>
+      <input type="file" name="images" accept="image/*" multiple class="text-sm">
+      {% if product and product.images %}
+      <div class="grid grid-cols-3 gap-2 pt-2">
+        {% for img in product.images %}
+        <div class="relative group">
+          <img src="/media/{{ img.path }}" class="w-full aspect-square object-cover rounded-md border" alt="">
+          {% if img.embedding is none %}<span class="absolute bottom-1 left-1 text-[10px] bg-white/80 rounded px-1">not indexed</span>{% endif %}
+          <button type="submit" form="del-img-{{ img.id }}" class="absolute top-1 right-1 hidden group-hover:block bg-white/90 text-red-600 rounded px-1 text-xs">✕</button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <button class="btn-primary w-full">Save product</button>
+  </div>
+</form>
+{% if product %}
+  {% for img in product.images %}
+  <form id="del-img-{{ img.id }}" method="post" action="/products/{{ product.id }}/images/{{ img.id }}/delete"><input type="hidden" name="csrf_token" value="{{ csrf }}"></form>
+  {% endfor %}
+  <form method="post" action="/products/{{ product.id }}/delete" class="mt-8" onsubmit="return confirm('Delete {{ product.sku }}? Past orders keep their details.')">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button class="btn-danger">Delete product</button>
+  </form>
+{% endif %}
+{% endblock %}

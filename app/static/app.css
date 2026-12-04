@@ -1,0 +1,18 @@
+.input { display:block; width:100%; border:1px solid #cbd5e1; border-radius:.375rem; padding:.5rem .75rem; font-size:.875rem; background:#fff; }
+.input:focus { outline:2px solid #6366f1; outline-offset:-1px; border-color:#6366f1; }
+.btn-primary { display:inline-flex; justify-content:center; align-items:center; background:#4f46e5; color:#fff; border-radius:.375rem; padding:.5rem 1rem; font-size:.875rem; font-weight:500; }
+.btn-primary:hover { background:#4338ca; }
+.btn { display:inline-flex; justify-content:center; align-items:center; background:#fff; border:1px solid #cbd5e1; border-radius:.375rem; padding:.5rem 1rem; font-size:.875rem; font-weight:500; }
+.btn:hover { background:#f1f5f9; }
+.btn-danger { display:inline-flex; align-items:center; color:#b91c1c; border:1px solid #fecaca; background:#fff; border-radius:.375rem; padding:.5rem 1rem; font-size:.875rem; }
+.btn-danger:hover { background:#fef2f2; }
+.card { background:#fff; border:1px solid #e2e8f0; border-radius:.75rem; }
+.badge { display:inline-block; border-radius:9999px; padding:.125rem .6rem; font-size:.75rem; font-weight:500; }
+.st-New { background:#e0e7ff; color:#3730a3; } .st-Confirmed { background:#dbeafe; color:#1e40af; }
+.st-Shipped { background:#fef3c7; color:#92400e; } .st-Delivered { background:#d1fae5; color:#065f46; }
+.st-Cancelled { background:#f1f5f9; color:#64748b; }
+.st-Pending { background:#fef3c7; color:#92400e; } .st-Paid { background:#d1fae5; color:#065f46; } .st-Refunded { background:#f1f5f9; color:#64748b; }
+table.data { width:100%; font-size:.875rem; }
+table.data th { text-align:left; font-weight:500; color:#64748b; padding:.75rem 1rem; border-bottom:1px solid #e2e8f0; background:#f8fafc; }
+table.data td { padding:.75rem 1rem; border-bottom:1px solid #f1f5f9; vertical-align:top; }
+table.data tr:hover td { background:#f8fafc; }

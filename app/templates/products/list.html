@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-semibold">Products</h1>
+  <a href="/products/new" class="btn-primary">+ Add product</a>
+</div>
+<form class="mb-4" method="get"><input name="q" value="{{ q }}" placeholder="Search by code or name" class="input max-w-sm"></form>
+<div class="card overflow-x-auto">
+{% if products %}
+<table class="data">
+  <thead><tr><th></th><th>Code</th><th>Name</th><th class="text-right">Price</th><th class="text-right">Stock</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for p in products %}
+  <tr class="cursor-pointer" onclick="location.href='/products/{{ p.id }}'">
+    <td class="w-16">{% if p.images %}<img src="/media/{{ p.images[0].path }}" class="w-12 h-12 object-cover rounded-md border" alt="">{% else %}<div class="w-12 h-12 rounded-md bg-slate-100"></div>{% endif %}</td>
+    <td class="font-mono font-medium">{{ p.sku }}</td>
+    <td>{{ p.name }}</td>
+    <td class="text-right whitespace-nowrap">{{ shop.currency }} {{ p.price|money }}</td>
+    <td class="text-right {{ 'text-red-600 font-medium' if p.stock <= 0 }}">{{ p.stock }}</td>
+    <td>{% if p.is_active %}<span class="badge st-Delivered">Active</span>{% else %}<span class="badge st-Cancelled">Hidden</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="p-10 text-center text-slate-400 text-sm">No products yet. Add your first product so the bot can answer questions about it.</div>
+{% endif %}
+</div>
+{% endblock %}

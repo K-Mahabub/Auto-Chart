@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block auth %}
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-8">
+  <h1 class="text-2xl font-semibold mb-1">Log in</h1>
+  <p class="text-slate-500 mb-6 text-sm">Manage your shop's Messenger auto-replies and orders.</p>
+  {% if error %}<div class="mb-4 rounded-md bg-red-50 text-red-700 px-3 py-2 text-sm">{{ error }}</div>{% endif %}
+  <form method="post" class="space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label class="block"><span class="text-sm font-medium">Email</span>
+      <input name="email" type="email" required value="{{ email or '' }}" class="input mt-1"></label>
+    <label class="block"><span class="text-sm font-medium">Password</span>
+      <input name="password" type="password" required class="input mt-1"></label>
+    <button class="btn-primary w-full">Log in</button>
+  </form>
+  <p class="mt-6 text-sm text-slate-500">New here? <a href="/register" class="text-indigo-600 hover:underline">Create a shop account</a></p>
+</div>
+{% endblock %}

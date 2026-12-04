@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-6">Settings</h1>
+<div class="grid lg:grid-cols-3 gap-6">
+  <form method="post" action="/settings" class="lg:col-span-2 card p-6 space-y-5">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label class="inline-flex items-center gap-2 font-medium"><input type="checkbox" name="bot_enabled" {{ 'checked' if shop.bot_enabled }}> Auto-reply bot is ON</label>
+    <div class="grid sm:grid-cols-3 gap-4">
+      <label class="block text-sm font-medium sm:col-span-2">Shop name<input name="name" value="{{ shop.name }}" class="input mt-1"></label>
+      <label class="block text-sm font-medium">Currency symbol<input name="currency" value="{{ shop.currency }}" class="input mt-1"></label>
+      <label class="block text-sm font-medium">Delivery inside Dhaka<input name="delivery_inside_dhaka" value="{{ shop.delivery_inside_dhaka|money }}" class="input mt-1"></label>
+      <label class="block text-sm font-medium">Delivery outside Dhaka<input name="delivery_outside_dhaka" value="{{ shop.delivery_outside_dhaka|money }}" class="input mt-1"></label>
+    </div>
+    <label class="block text-sm font-medium">Business information
+      <span class="block font-normal text-slate-500 text-xs mt-0.5">Everything the bot may tell customers: about the shop, delivery time, payment methods (bKash/COD), return policy, opening hours, offers…</span>
+      <textarea name="business_info" rows="10" class="input mt-1">{{ shop.business_info }}</textarea></label>
+    <label class="block text-sm font-medium">Order form message
+      <span class="block font-normal text-slate-500 text-xs mt-0.5">Sent when a customer wants to order. <code>{shop_name}</code> is replaced with your shop name.</span>
+      <textarea name="order_form_template" rows="7" class="input mt-1 font-mono text-xs">{{ shop.order_form_template or default_form }}</textarea></label>
+    <button class="btn-primary">Save settings</button>
+  </form>
+  <div class="card p-6 space-y-4 h-fit">
+    <h2 class="font-semibold">Facebook Page</h2>
+    {% for p in pages %}
+      <div class="flex items-center justify-between gap-2 rounded-md border border-slate-200 p-3">
+        <div><div class="font-medium">{{ p.page_name }}</div><div class="text-xs text-slate-400">ID {{ p.page_id }} · connected {{ p.connected_at.strftime('%d %b %Y') }}</div></div>
+        <form method="post" action="/facebook/{{ p.id }}/disconnect" onsubmit="return confirm('Disconnect this Page? The bot will stop replying.')">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="text-sm text-red-600 hover:underline">Disconnect</button></form>
+      </div>
+    {% else %}
+      <p class="text-sm text-slate-500">No Page connected yet.</p>
+    {% endfor %}
+    {% if fb_configured %}
+      <a href="/facebook/connect" class="btn-primary w-full">{{ 'Connect another Page' if pages else 'Connect with Facebook' }}</a>
+    {% else %}
+      <p class="text-sm text-amber-700 bg-amber-50 rounded-md p-3">The server admin has not configured the Facebook app yet (FB_APP_ID / FB_APP_SECRET).</p>
+    {% endif %}
+    <p class="text-xs text-slate-400">You'll be asked to log in to Facebook and pick the Page this shop sells on. You must be an admin of that Page.</p>
+  </div>
+</div>
+{% endblock %}

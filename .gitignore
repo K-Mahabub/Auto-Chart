@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.env
+media/
+*.pyc
+img_index.npz
+.pytest_cache/
+dist/
+# contain real credentials - never commit
+System.txt
+Messenger Automation V2.json
